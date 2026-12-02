@@ -1,0 +1,64 @@
+{
+  "network": "public HSK testnet",
+  "chainId": 133,
+  "owner": "0xfaE29DD78BabA66B4e3ffEd0998e8ea7Fb9b935d",
+  "token": "0x9f2eE86bd0e6387A0ac160ea6d45DF5ef78F7471",
+  "pocket": "0xB1BC712b9d854222E7386d31Cb0F90bfdf1A5394",
+  "flex": "0x1539148147dAee753033DB2D0B647E8F4059439c",
+  "term": "0x448b202aA123322f239b52f3e1aaEc837C59388b",
+  "termSeconds": 180,
+  "mina": "0xBD8d6D07d4BE528a4596d5e2EBeb379C2dF0866b",
+  "landlord": "0x80Ba0Cfb3333F103cFd8B9Ad69f62d650A17b5c7",
+  "transactions": {
+    "token": {
+      "hash": "0x783e5389715daf201680e3f4ddbbf09e4e5fbc00d5076986a23bf5dd8f6d5300",
+      "block": 36533370
+    },
+    "flex": {
+      "hash": "0x3731892af5aceba08bf0f910c5bb55b64d8df921202e3e5d3ee625d4d1f81384",
+      "block": 36533372
+    },
+    "term": {
+      "hash": "0x50ee71045f4457811548c6c95335faa18ce90150865efe69937ed7c489e36fb3",
+      "block": 36533374
+    },
+    "pocket": {
+      "hash": "0x76ca7b8d0cf48444b41caff971724ce2fb63d5d06f90de1dc33f95ea9a53e81e",
+      "block": 36533376
+    },
+    "mint": {
+      "hash": "0xc890f52bdb41fbef6edd0fdc372fa265a5c2ce62a7cb27cffa6ce4204340eccf",
+      "block": 36533378
+    },
+    "approve": {
+      "hash": "0x7f0ffb933f9a6b84a7ed0178504984dd8c5d6c551fbfb9446e7123a3e8583459",
+      "block": 36533380
+    },
+    "open": {
+      "hash": "0xf9ab5fec95bf21399dc921242d338ed5c8d618b27fa7c7bbcfa67fbb91a8d161",
+      "block": 36533382
+    },
+    "send": {
+      "hash": "0x491ff881092f3e860525d2d80939aa8808f6e8df6b8c1ba212c48541f2d889d3",
+      "block": 36533384
+    },
+    "schedule": {
+      "hash": "0xb98009c51d18e6f774fdb2882f1200efb70ec406745e8e890326b7e5dc019076",
+      "block": 36533386
+    },
+    "payBill": {
+      "hash": "0xf961063f77bc63b7ef902c73478244a8bf128a0f7ddcbe56dff221c169687af5",
+      "block": 36533442
+    },
+    "execute": {
+      "hash": "0x7b8b1c97d7993d363560fe9447ceb532494f78f5f327dda3cc41c30e6a4afa5c",
+      "block": 36533474
+    }
+  },
+  "verifiedAtBlock": 36533474,
+  "balancesLabUSDC": {
+    "mina": 550,
+    "landlord": 300
+  },
+  "blockHash": "0xb4cdc456bdfd340a3f4ec9f8ef8cc8f04105ea77c2704f8352f6960c8dcb5937"
+}

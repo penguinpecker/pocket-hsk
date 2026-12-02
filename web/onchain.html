@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HSK testnet receipts · Pocket</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css">
+  <script type="module" src="/onchain.js"></script>
+</head>
+<body>
+  <main class="qa">
+    <a href="/">← Spending desk</a>
+    <h1>HSK testnet receipts<span>.</span></h1>
+    <div class="panel">
+      <p>This public run used Pocket’s labUSDC test token and a three-minute position. Each transaction opens in the HSK testnet explorer.</p>
+      <p id="status" role="status">Loading receipts…</p>
+      <section hidden id="record">
+        <h2>Payment history</h2>
+        <ol id="payments"></ol>
+        <details><summary>Contracts and setup transactions</summary><ul id="setupProof"></ul></details>
+        <p><a href="/onchain-proof.json">Full transaction record (JSON)</a></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

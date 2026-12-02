@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Testnet wallet · Pocket</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/ethers.js" defer></script>
+    <script type="module" src="/testnet.js"></script>
+  </head>
+  <body>
+    <main class="qa">
+      <a href="/">← Spending desk</a>
+      <h1>Testnet wallet<span>.</span></h1>
+      <section class="panel">
+        <p>
+          Deploy Pocket under your browser wallet on HSK Testnet (133) or
+          Sepolia (11155111). All contracts and amounts here are for testing.
+        </p>
+        <p><a href="/onchain">View a completed HSK testnet payment run ↗</a></p>
+        <button id="connect">Connect testnet wallet</button>
+        <p role="status" id="msg"></p>
+        <div id="desk" hidden>
+          <label
+            >Asset<select id="assetMode">
+              <option value="demo">New demo USDC</option>
+              <option value="qa">Existing six-decimal QA USDC</option>
+            </select></label
+          ><label id="assetField" hidden
+            >QA token address<input id="token" /></label
+          ><label>Rent recipient<input id="landlord" /></label
+          ><button id="deploy">Deploy wallet &amp; test strategies</button
+          ><label>Pocket address<input id="pocket" /></label
+          ><label>Deposit USDC<input id="deposit" value="1000" /></label>
+          <div class="pair">
+            <label>Rent reserve<input id="reserve" value="300" /></label
+            ><label>Available today<input id="flex" value="500" /></label>
+          </div>
+          <label>Rent due in days<input id="days" value="3" /></label
+          ><button id="fund">Approve &amp; fund</button>
+          <button id="read">Read balances</button>
+          <pre id="result"></pre>
+          <label>Payment recipient<input id="recipient" /></label
+          ><label
+            >Payment amount (USDC)<input id="payAmount" value="150" /></label
+          ><button id="preview">Review on-chain payment</button>
+          <div id="choices" hidden>
+            <p id="choiceText"></p>
+            <button id="pay">Send available amount</button>
+            <button id="queue">Schedule full amount</button>
+            <button id="override">
+              Approve reserve use &amp; send full amount
+            </button>
+          </div>
+          <p>
+            Direct sends settle on your connected testnet. HSP checkout uses the
+            gateway on its supported network.
+          </p>
+          <button id="due">Settle due rent and payments</button
+          ><a href="/hsp">Pay through HSP QA ↗</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

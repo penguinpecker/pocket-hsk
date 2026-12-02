@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Pocket · Spending wallet</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <a class="brand" href="/"
+          ><span class="brandmark" aria-hidden="true">◒</span> Pocket</a
+        ><span class="net"><i></i> Local test wallet</span>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <div class="eyebrow">PERSONAL WALLET</div>
+          <h1>Your spending desk<span>.</span></h1>
+        </div>
+        <div id="date"></div>
+      </div>
+      <div id="error" role="alert" hidden></div>
+      <div class="layout">
+        <section class="overview">
+          <div class="balance">
+            <div class="cardtop">
+              <span id="balanceLabel">Available to spend</span
+              ><span class="currency">USDC</span>
+            </div>
+            <strong class="big" id="available">0.00</strong>
+            <div class="total">
+              Total wallet value <b id="total">0.00 USDC</b>
+            </div>
+            <div class="band"><div id="allocationBar"></div></div>
+            <div class="legend">
+              <span>● Reserve</span><span>● Flexible</span><span>● Term</span>
+            </div>
+          </div>
+          <div class="panel positions">
+            <div class="sectionhead"><h2>Where your money sits</h2></div>
+            <div class="position">
+              <span class="icon mint">▤</span>
+              <div>
+                <b>Rent reserve</b
+                ><small id="billDate">Cash set aside for rent</small>
+              </div>
+              <strong id="reserve">0.00</strong>
+            </div>
+            <div class="position">
+              <span class="icon lime">↗</span>
+              <div>
+                <b>Flexible position</b
+                ><small>Same-day withdrawal · 3% demo rate</small>
+              </div>
+              <strong id="flex">0.00</strong>
+            </div>
+            <div class="position">
+              <span class="icon lilac">◷</span>
+              <div>
+                <b>Seven-day position</b
+                ><small id="termDate">Seven-day lock · 5% demo rate</small>
+              </div>
+              <strong id="locked">0.00</strong>
+            </div>
+          </div>
+        </section>
+        <section class="panel actions">
+          <form id="setup">
+            <div class="eyebrow">WALLET SETUP</div>
+            <h2>Fund your wallet</h2>
+            <p>
+              Set aside your next bill. Pocket allocates the rest by withdrawal
+              time.
+            </p>
+            <label
+              >Deposit <span>USDC</span
+              ><input required name="deposit" value="1000" inputmode="decimal"
+            /></label>
+            <div class="pair">
+              <label
+                >Rent reserve<input
+                  name="reserve"
+                  value="300"
+                  required
+                  inputmode="decimal" /></label
+              ><label
+                >Rent due<select name="days">
+                  <option value="friday">Next Friday · 09:00 UTC</option>
+                  <option value="3">In 3 days</option>
+                  <option value="7">7 days</option>
+                  <option value="14">14 days</option>
+                </select></label
+              >
+            </div>
+            <label
+              >Keep available today <span>in addition to rent</span
+              ><input name="flexible" value="500" required inputmode="decimal"
+            /></label>
+            <div class="hint" id="plan" aria-live="polite"></div>
+            <button type="submit" class="primary">
+              Fund test wallet <em>→</em></button
+            ><small class="footnote"
+              >Uses local test USDC and simulated strategies.</small
+            >
+          </form>
+          <div id="sendPanel" hidden>
+            <div class="eyebrow">PAYMENT AGENT</div>
+            <h2>Send a payment</h2>
+            <p>
+              Pocket checks your bill reserve and withdrawal dates before you
+              send.
+            </p>
+            <form id="send">
+              <label
+                >Payment instruction<input
+                  name="command"
+                  id="command"
+                  required
+                  value="Send 150 to Mina"
+                  autocomplete="off"
+                  maxlength="120" /></label
+              ><small
+                >Send to a contact or wallet address, or ask how much you can
+                spend.</small
+              ><button type="submit" class="primary">
+                Review payment <em>→</em>
+              </button>
+            </form>
+            <div id="review" hidden aria-live="polite"></div>
+            <div id="notice" role="status"></div>
+            <details>
+              <summary>Add to your wallet</summary>
+              <form id="topup">
+                <label
+                  >Deposit into the flexible position<input
+                    name="amount"
+                    value="100"
+                    inputmode="decimal"
+                    required /></label
+                ><button class="primary">Deposit test USDC</button>
+              </form>
+            </details>
+          </div>
+        </section>
+      </div>
+      <section id="activity" class="panel activity">
+        <div class="sectionhead">
+          <h2>Wallet activity</h2>
+          <span id="activityCount"></span>
+        </div>
+        <div id="history"></div>
+      </section>
+      <details id="controls">
+        <summary>Demo controls &amp; settlement</summary>
+        <p id="diagnostics">
+          Demo balances use test USDC.
+        </p>
+        <p>Open this desk to settle any payments that came due while you were away.</p>
+        <div id="clockButtons">
+          <button id="billTime">Advance to rent date</button
+          ><button id="termTime">Advance to term maturity</button>
+        </div>
+        <p>
+          <a href="/testnet">Testnet wallet ↗</a> ·
+          <a href="/hsp">HSP QA checkout ↗</a>
+        </p>
+      </details>
+    </main>
+    <footer><a href="/onchain">Public HSK testnet receipts ↗</a> <span>HSK Seoul · payment agent prototype</span></footer>
+  </body>
+</html>

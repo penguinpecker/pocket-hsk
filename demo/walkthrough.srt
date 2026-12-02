@@ -1,0 +1,30 @@
+1
+00:00:00,000 --> 00:00:03,650
+Pocket allocates a 1,000 test USDC deposit.
+
+2
+00:00:03,650 --> 00:00:07,200
+300 is reserved for rent, 500 stays flexible,
+and 200 goes into the seven-day position.
+
+3
+00:00:07,200 --> 00:00:12,700
+Mina receives 150 USDC. The rent reserve stays intact.
+
+4
+00:00:12,700 --> 00:00:16,800
+A second request for 400 exceeds today's spendable balance.
+
+5
+00:00:16,800 --> 00:00:21,500
+Send less, explicitly reduce rent, or schedule the full payment.
+The owner schedules it.
+
+6
+00:00:21,500 --> 00:00:24,900
+The demo clock advances. Rent settles first.
+
+7
+00:00:24,900 --> 00:00:27,900
+At maturity, Mina receives the remaining 400 USDC.
+Settlement shown on the local EVM.
