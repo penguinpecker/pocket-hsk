@@ -1,3 +1,4 @@
+import { mine } from "/wallet-transaction.js";
 import { allocation } from "/allocation.js";
 const $ = (id) => document.getElementById(id);
 let provider,
@@ -11,11 +12,13 @@ function action(fn) {
   return async () => {
     if (busy) return;
     busy = true;
-    const active = [...document.querySelectorAll("button:not(:disabled)")];
+    const active = [...document.querySelectorAll("button:enabled, input:enabled, select:enabled")];
     active.forEach((b) => (b.disabled = true));
     try {
       if (!window.ethereum) throw Error("Browser wallet required.");
+      $("msg").textContent = "Working…";
       await fn();
+      if ($("msg").textContent === "Working…") $("msg").textContent = "";
     } catch (e) {
       $("msg").textContent = e.shortMessage || e.message;
     } finally {
@@ -138,14 +141,7 @@ $("fund").onclick = action(async () => {
   if ((await cash.balanceOf(addr)) < d)
     throw Error("Insufficient test balance.");
   await (await cash.approve(p.target, d)).wait();
-  const receipt = await (
-    await p.open(
-      d,
-      r,
-      (await provider.getBlock("latest")).timestamp + 86400 * days,
-      plan.term,
-    )
-  ).wait();
+  const receipt = await mine(p.open, d, r, (await provider.getBlock("latest")).timestamp + 86400 * days, plan.term);
   $("msg").textContent = "Funded. Transaction " + receipt.hash;
   await show();
 });
@@ -186,6 +182,8 @@ $("preview").onclick = action(async () => {
     short,
     key: ethers.id(crypto.randomUUID()),
   };
+  const sendNow = amount < available ? amount : available;
+  $("pay").textContent = "Send " + ethers.formatUnits(sendNow, 6) + " USDC";
   $("choiceText").textContent =
     "To " +
     to +
@@ -193,13 +191,15 @@ $("preview").onclick = action(async () => {
     ethers.formatUnits(amount, 6) +
     " USDC. Spendable " +
     ethers.formatUnits(available, 6) +
-    ". Reserve used for the full amount: " +
-    ethers.formatUnits(short, 6) +
     " USDC.";
   $("pay").hidden = available <= 0n;
   $("queue").hidden = !short || amount > balance.total - reserve - scheduled;
   $("override").hidden =
     !short || short > reserve || amount > balance.total - scheduled;
+  if (!$("override").hidden)
+    $("override").textContent = "Use " + ethers.formatUnits(short, 6) + " USDC of rent and send " + ethers.formatUnits(amount, 6);
+  if ($("pay").hidden && $("queue").hidden && $("override").hidden)
+    $("choiceText").textContent += " Insufficient spendable funds.";
   $("choices").hidden = false;
 });
 for (const id of ["pay", "queue", "override"])
@@ -210,16 +210,11 @@ for (const id of ["pay", "queue", "override"])
       throw Error("Review this payment again.");
     if (id === "override" && q.short <= 0n)
       throw Error("A new quote is required.");
-    const tx =
-      id === "queue"
-        ? await p.schedule(q.key, q.to, q.amount)
-        : await p.send(
-            q.key,
-            q.to,
-            id === "pay" && q.amount > q.available ? q.available : q.amount,
-            id === "override" ? q.short : 0,
-          );
-    const receipt = await tx.wait();
+    const receipt = id === "queue"
+      ? await mine(p.schedule, q.key, q.to, q.amount)
+      : await mine(p.send, q.key, q.to,
+        id === "pay" && q.amount > q.available ? q.available : q.amount,
+        id === "override" ? q.short : 0n);
     $("choices").hidden = true;
     draft = null;
     $("msg").textContent = "Testnet transaction " + receipt.hash;
@@ -235,14 +230,14 @@ $("due").onclick = action(async () => {
     now = (await provider.getBlock("latest")).timestamp;
   let n = 0;
   if ((await p.reserve()) > 0n && (await p.billDue()) <= now) {
-    await (await p.payBill()).wait();
+    await mine(p.payBill);
     n++;
   }
   for (let i = 0; i < Number(await p.count()); i++) {
     const k = await p.ids(i),
       pay = await p.payments(k);
     if (pay.status === 1n && pay.due <= now) {
-      await (await p.execute(k)).wait();
+      await mine(p.execute, k);
       n++;
     }
   }

@@ -99,6 +99,7 @@ try {
     1,
   );
   await hold(2900);
+  await page.locator("#command").fill("Send 400 to Mina");
   await page.getByRole("button", { name: "Review payment" }).click();
   await page.getByRole("button", { name: "Schedule full amount" }).waitFor();
   await hold(3500);

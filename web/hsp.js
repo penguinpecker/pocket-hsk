@@ -1,3 +1,4 @@
+import { mine } from "/wallet-transaction.js";
 const $ = (x) => document.getElementById(x);
 let session, config, account, order, provider;
 const storage = "pocket.hsp.order";
@@ -16,6 +17,7 @@ async function call(step, body = {}) {
 }
 function show(o) {
   order = o;
+  $("connect").hidden = true;
   localStorage.setItem(storage, o.key);
   $("order").hidden = true;
   $("progress").hidden = false;
@@ -30,7 +32,7 @@ function show(o) {
     o.to +
     "\nUSDC: " +
     ethers.formatUnits(o.raw, 6) +
-    "\nReserve override: disabled\nFlow: " +
+    "\nFlow: " +
     (o.flow_id || "awaiting gateway") +
     "\nGateway: " +
     (o.status || "pending") +
@@ -135,13 +137,15 @@ $("next").onclick = action(async () => {
     if (prior.status === 0n) {
       if ((await v.balances())[4] < BigInt(order.raw))
         throw Error("Funds are now reserved.");
-      await (await v.send(order.drawId, account, order.raw, 0)).wait();
+      $("message").textContent = "Confirm the withdrawal to your wallet.";
+      await mine(v.send, order.drawId, account, order.raw, 0n);
     } else if (
       prior.status !== 2n ||
       prior.payee !== account ||
       prior.amount !== BigInt(order.raw)
     )
       throw Error("Existing draw conflicts with this payment.");
+    $("message").textContent = "Sign the payment authorization in your wallet.";
     const signature = await window.ethereum.request({
       method: "eth_signTypedData_v4",
       params: [account, JSON.stringify(order.typed)],
@@ -180,7 +184,6 @@ setInterval(() => {
     order &&
     ["submitted", "confirmed"].includes(order.stage) &&
     order.status !== "payment-finalized" &&
-    order.status !== "payment-safe" &&
     !busy
   )
     $("query").click();
@@ -197,6 +200,7 @@ $("again").onclick = action(async () => {
     throw Error("Resolve the current order first.");
   localStorage.removeItem(storage);
   order = null;
+  $("connect").hidden = false;
   $("progress").hidden = true;
   $("order").hidden = true;
   $("message").textContent = "";

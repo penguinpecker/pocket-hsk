@@ -3,7 +3,7 @@ import { build } from "esbuild";
 
 const stage = "release/vercel-site", pub = stage + "/public";
 await Promise.all([mkdir(pub, { recursive: true }), mkdir(stage + "/api", { recursive: true })]);
-for (const file of ["onchain.html", "onchain.js", "app.js", "hsp.html", "hsp.js", "index.html", "style.css", "testnet.html", "testnet.js"]) await copyFile("web/" + file, pub + "/" + file);
+for (const file of ["wallet-transaction.js", "onchain.html", "onchain.js", "app.js", "hsp.html", "hsp.js", "index.html", "style.css", "testnet.html", "testnet.js"]) await copyFile("web/" + file, pub + "/" + file);
 for (const [src, dest] of [["demo/onchain-proof.json","onchain-proof.json"],["lib/allocation.mjs","allocation.js"],["build/contracts.json","contracts.json"],
   ["node_modules/ethers/dist/ethers.umd.min.js","ethers.js"],["hosting/receipt.html","receipt.html"],["hosting/receipt.js","receipt.js"]])
   await copyFile(src, pub + "/" + dest);

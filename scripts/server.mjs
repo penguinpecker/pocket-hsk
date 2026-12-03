@@ -45,6 +45,7 @@ async function record(tx, key) {
 }
 const { state, change, settleDue } = createDesk({ lab, now, record, receipts, interpret, checkout });
 const assets = {
+  "/wallet-transaction.js": ["web/wallet-transaction.js", "text/javascript"],
   "/onchain": ["web/onchain.html", "text/html"],
   "/onchain.js": ["web/onchain.js", "text/javascript"],
   "/onchain-proof.json": ["demo/onchain-proof.json", "application/json"],

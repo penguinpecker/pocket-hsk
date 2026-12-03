@@ -57,37 +57,16 @@ footer {
   line-height: 1;
   color: #28664b;
 }
-.net {
-  font-size: 12px;
-  color: #345540;
-  border: 1px solid #d8e4d8;
-  border-radius: 22px;
-  padding: 5px 12px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.net i {
-  width: 7px;
-  height: 7px;
-  border-radius: 100%;
-  background: #52986c;
-}
 .intro {
   display: flex;
   justify-content: space-between;
   align-items: end;
   margin: 37px 0 24px;
 }
-.eyebrow,
-.currency {
-  font:
-    600 10px/1.4 "IBM Plex Mono",
-    monospace;
-  letter-spacing: 0.14em;
-}
-.eyebrow {
-  color: #526956;
+.top nav {
+  display: flex;
+  gap: 1rem;
+  font-size: 14px;
 }
 h1,
 h2,
@@ -104,8 +83,6 @@ h1 {
 h1 span {
   color: #60966a;
 }
-#date,
-.footnote,
 small {
   color: #5a695e;
   font-size: 12px;
@@ -130,12 +107,10 @@ small {
 }
 .cardtop,
 .total,
-.legend,
 .sectionhead,
 .pair,
 footer,
-.position,
-.actions label span {
+.position {
   display: flex;
   align-items: center;
 }
@@ -148,12 +123,6 @@ footer {
 .cardtop {
   font-size: 14px;
   color: #d8e7d7;
-}
-.currency {
-  padding: 3px 7px;
-  border: 1px solid #739482;
-  border-radius: 4px;
-  letter-spacing: 0.08em;
 }
 .big {
   display: block;
@@ -170,38 +139,6 @@ footer {
 }
 .total b {
   color: #e5f3de;
-}
-.band {
-  height: 7px;
-  background: #315648;
-  border-radius: 12px;
-  margin: 15px 0 7px;
-  overflow: hidden;
-}
-#allocationBar {
-  height: 100%;
-  display: flex;
-  gap: 2px;
-}
-#allocationBar i:nth-child(1) {
-  background: #82c4a5;
-}
-#allocationBar i:nth-child(2) {
-  background: #d1ee79;
-}
-#allocationBar i:nth-child(3) {
-  background: #bcabd5;
-}
-.legend {
-  gap: 16px;
-  font-size: 10px;
-  color: #c4d7c9;
-}
-.legend span:nth-child(2) {
-  color: #d1ee79;
-}
-.legend span:nth-child(3) {
-  color: #d0bde8;
 }
 .panel {
   border: 1px solid #d7ded3;
@@ -241,23 +178,6 @@ h2 {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
-.icon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  font-size: 19px;
-}
-.mint {
-  background: #e4f1e9;
-}
-.lime {
-  background: #edf3d4;
-}
-.lilac {
-  background: #f0eafa;
-}
 .actions {
   padding: 26px;
 }
@@ -277,12 +197,6 @@ details p {
   font-size: 12px;
   font-weight: 650;
   margin: 12px 0 0;
-}
-.actions label span {
-  float: right;
-  font-size: 11px;
-  color: #647567;
-  font-weight: 400;
 }
 .pair {
   gap: 12px;
@@ -348,11 +262,6 @@ button:disabled {
   color: #36543d;
   background: #eff4e6;
   border-radius: 6px;
-}
-.footnote {
-  display: block;
-  margin-top: 8px;
-  text-align: center;
 }
 .activity {
   margin-top: 18px;
@@ -441,10 +350,6 @@ button.link {
   padding: 3px;
   text-decoration: underline;
 }
-#activityCount {
-  color: #657365;
-  font-size: 12px;
-}
 [hidden] {
   display: none !important;
 }
@@ -499,9 +404,6 @@ button.link {
   .activity {
     padding: 16px;
   }
-  .intro #date {
-    display: none;
-  }
   .activity-row {
     flex-wrap: wrap;
   }
@@ -516,5 +418,28 @@ button.link {
   }
   .cardtop {
     font-size: 13px;
+  }
+}
+
+.balance .cardtop {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+.big small {
+  color: inherit;
+  font-size: 0.27em;
+  letter-spacing: normal;
+}
+.qa #choices button, .qa #desk > button {
+  margin-block: 4px;
+}
+
+@media (max-width: 430px) {
+  .layout:has(#setup:not([hidden])) .actions {
+    order: -1;
+  }
+  #setup .pair {
+    display: block;
   }
 }

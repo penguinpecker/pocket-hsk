@@ -132,6 +132,7 @@ try {
     },
   );
   const files = {
+    "/wallet-transaction.js": "web/wallet-transaction.js",
     "/testnet": "web/testnet.html",
     "/hsp": "web/hsp.html",
     "/testnet.js": "web/testnet.js",
@@ -201,9 +202,16 @@ try {
       : lab.rpc.send(method, params || []),
   );
   await page.addInitScript(() => {
+    let declineSignature = true;
     window.ethereum = {
       chainId: "0x85",
-      request: (args) => window.testWalletRpc(args),
+      request: async (args) => {
+        if (args.method === "eth_signTypedData_v4" && declineSignature) {
+          declineSignature = false;
+          throw Error("Signature declined");
+        }
+        return window.testWalletRpc(args);
+      },
     };
   });
   await page.goto(base + "/testnet");
@@ -220,6 +228,7 @@ try {
   );
   const address = await page.locator("#pocket").inputValue(),
     p = new Contract(address, a.Pocket.abi, owner);
+  await (await asset.mint(await p.term(), 100000000n)).wait();
   await page.locator("#fund").click();
   await page.waitForFunction(() =>
     document.querySelector("#msg").textContent.startsWith("Funded."),
@@ -247,6 +256,12 @@ try {
   await page
     .getByRole("button", { name: "Review & sign exact payment" })
     .click();
+  await page.locator("#message").filter({ hasText: "Signature declined" }).waitFor();
+  const afterDraw = await asset.balanceOf(ownerAddress);
+  assert.equal(await asset.balanceOf(recipient), 30000000n);
+  await page.getByRole("button", { name: "Review & sign exact payment" }).click();
+  await page.getByRole("button", { name: "Approve submission to HSP" }).waitFor();
+  assert.equal(await asset.balanceOf(ownerAddress), afterDraw);
   await page.getByRole("button", { name: "Approve submission to HSP" }).click();
   await page.waitForFunction(() =>
     document.querySelector("#summary").textContent.includes("Stage: submitted"),
@@ -260,9 +275,30 @@ try {
   );
   assert.equal(await asset.balanceOf(recipient), 180000000n);
   assert.equal(await p.reserve(), 300000000n);
+  await page.goto(base + "/testnet");
+  await page.locator("#connect").click();
+  await page.locator("#desk").waitFor();
+  assert.equal(await page.locator("#pocket").inputValue(), address);
+  await page.locator("#recipient").fill(recipient);
+  await page.locator("#payAmount").fill("400");
+  await page.locator("#preview").click();
+  await page.locator("#queue").click();
+  await page.locator("#msg").filter({hasText: "Testnet transaction"}).waitFor();
+  assert.equal(await p.scheduledAmount(), 400000000n);
+  assert.equal(await asset.balanceOf(recipient), 180000000n);
+  await page.locator("#due").click();
+  await page.locator("#msg").filter({hasText: "0 due transactions settled"}).waitFor();
+  const term = new Contract(await p.term(), a.LabPosition.abi, owner);
+  await lab.rpc.send("evm_setNextBlockTimestamp", [Number(await term.readyAt(address)) + 1]);
+  await lab.rpc.send("evm_mine", []);
+  await page.locator("#due").click();
+  await page.locator("#msg").filter({hasText: "2 due transactions settled"}).waitFor();
+  assert.equal(await asset.balanceOf(recipient), 580000000n);
+  assert.equal(await asset.balanceOf(lab.contacts.Landlord), 300000000n);
+  assert.equal(await p.scheduledAmount(), 0n);
   assert.deepEqual(errors, []);
   console.log(
-    "Browser wallet verified: deploy → fund → direct send → HSP fixture order → redeem → wallet sign → submit → reload → attributed final receipt.",
+    "Browser wallet verified: deploy → fund → direct send → HSP fixture order → redeem → wallet sign → submit → reload → attributed final receipt → schedule → settle rent and payment.",
   );
 } catch (e) {
   if (page)

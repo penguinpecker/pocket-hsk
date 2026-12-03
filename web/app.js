@@ -60,7 +60,7 @@ function name(addr) {
 function row(label, detail, value, tx) {
   const el = elt("div", null, "activity-row"),
     desc = elt("div", label);
-  desc.append(elt("small", detail));
+  if (detail) desc.append(elt("small", detail));
   el.append(desc, elt("strong", value));
   if (tx) {
     const a = elt("a", "Receipt ↗");
@@ -78,29 +78,20 @@ function paint(data) {
   for (const k of ["available", "reserve", "flex", "locked"])
     $(k).textContent = money(s[k]);
   $("total").textContent = money(s.total) + " USDC";
-  $("date").textContent = date(s.now) + " · UTC";
   $("billDate").textContent = s.billTx
-    ? "Paid " + date(s.billDue) + " · landlord"
+    ? "Paid " + date(s.billDue)
     : s.opened
-      ? "Due " + date(s.billDue) + " · landlord"
-      : "Cash set aside for rent";
+      ? "Due " + date(s.billDue)
+      : "";
   $("termDate").textContent =
     s.opened && s.unlock > 0
       ? (s.now >= s.unlock ? "Available since " : "Unlocks ") +
-        date(s.unlock) +
-        " · 5% demo rate"
-      : "Seven-day lock · 5% demo rate";
+        date(s.unlock)
+      : "";
   $("setup").hidden = s.opened;
   $("sendPanel").hidden = !s.opened;
   $("billTime").disabled = !s.opened || s.billDue <= s.now;
   $("termTime").disabled = !s.opened || s.unlock <= s.now;
-  const bar = $("allocationBar");
-  bar.replaceChildren();
-  for (const k of ["cash", "flex", "locked"]) {
-    const i = elt("i");
-    i.style.flexGrow = Number(s[k]);
-    bar.append(i);
-  }
   const h = $("history");
   h.replaceChildren();
   for (const p of s.history) {
@@ -123,22 +114,20 @@ function paint(data) {
     h.append(
       row(
         "Rent paid",
-        "Protected bill",
+        "",
         money(s.billBalance) + " USDC",
         s.billTx,
       ),
     );
   if (s.opened)
-    h.append(row("Wallet funded", "Allocation opened", "", s.depositTx));
-  else h.append(elt("div", "Your first deposit will appear here.", "empty"));
-  $("activityCount").textContent =
-    s.history.length === 1 ? "1 payment" : s.history.length + " payments";
+    h.append(row("Wallet funded", "", "", s.depositTx));
+  else h.append(elt("div", "No activity yet.", "empty"));
   $("diagnostics").textContent =
-    "Local EVM 31337 · test USDC. Mina received " +
+    "Mina received " +
     money(s.minaBalance) +
     " USDC. Landlord received " +
     money(s.billBalance) +
-    " USDC. Clock controls advance this demo only.";
+    " USDC.";
 }
 function setupPreview() {
   if (!s?.offers) return;
@@ -153,10 +142,7 @@ function setupPreview() {
       s.offers,
     );
     $("plan").textContent =
-      money(a.term) +
-      " USDC goes to the seven-day position. " +
-      money(a.flex) +
-      " USDC stays flexible.";
+      "Flexible " + money(a.flex) + " · Seven-day " + money(a.term) + " USDC";
   } catch {
     $("plan").textContent =
       "Check that the deposit covers both spending targets.";
@@ -173,7 +159,9 @@ $("setup").onsubmit = (e) => {
 $("send").onsubmit = (e) => {
   e.preventDefault();
   run(async () => {
-    const p = await api("interpret", { text: $("command").value });
+    const text = $("command").value;
+    const p = await api("interpret", { text });
+    if ($("command").value !== text) return;
     if (p.intent !== "payment") {
       const data = await api("state");
       paint(data);
@@ -194,7 +182,7 @@ $("send").onsubmit = (e) => {
     }
     draft = { to: p.to, amount: p.amount, requestId: crypto.randomUUID() };
     const q = await api("quote", draft);
-    renderQuote(q);
+    if (draft && $("command").value === text) renderQuote(q);
   });
 };
 $("command").oninput = () => {
@@ -224,28 +212,10 @@ function renderQuote(q) {
   box.replaceChildren();
   $("notice").textContent = "";
   box.append(
-    elt(
-      "strong",
-      q.canSend
-        ? "Ready to send"
-        : q.canOverride
-          ? "This touches protected money"
-          : "Available funds are limited",
-    ),
-    elt(
-      "p",
-      q.canSend
-        ? "Send " +
-            exact(q.amount) +
-            " USDC to " +
-            name(q.to) +
-            ". Your " +
-            exact(q.reserve) +
-            " USDC rent reserve stays intact."
-        : "You can send " +
-            exact(q.available) +
-            " USDC today while keeping your rent and scheduled payments covered.",
-    ),
+    elt("strong", exact(q.amount) + " USDC to " + name(q.to)),
+    elt("p", q.canSend
+      ? "Rent reserve after payment: " + exact(q.reserve) + " USDC."
+      : "Available today: " + exact(q.available) + " USDC."),
     elt("code", q.to),
   );
   const act = elt("div", null, "options");
@@ -263,7 +233,7 @@ function renderQuote(q) {
       mode === "schedule"
         ? "Payment scheduled for " + date(q.unlock) + "."
         : n + " USDC paid to " + name(q.to) + ".";
-    $("command").value = "Send 400 to Mina";
+    $("command").value = "";
     draft = null;
   }
   if (q.canSend)
